@@ -383,6 +383,17 @@ Local WASM Replay Mode:
 			return errors.WrapUnmarshalFailed(err, "result meta")
 		}
 
+		// Extract restore footprint keys from the envelope and add them to the keys list
+		// This ensures that entries needed for RestoreFootprint operations are fetched
+		restoreKeys, err := rpc.GetRestoreFootprintKeys(resp.EnvelopeXdr)
+		if err != nil {
+			logger.Logger.Warn("Failed to extract restore footprint keys", "error", err)
+		} else if len(restoreKeys) > 0 {
+			logger.Logger.Info("Found restore footprint keys in envelope", "count", len(restoreKeys))
+			// Add restore keys to the existing keys slice
+			keys = append(keys, restoreKeys...)
+		}
+
 		// Initialize Simulator Runner
 		runner, err := simulator.NewRunnerWithMockTime("", tracingEnabled, mockTimeFlag)
 		if err != nil {
